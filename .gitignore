@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/.venv/
+backend/staticfiles/
+*.egg-info/
+.pytest_cache/
+
+# Env / secrets
+.env
+backend/.env
+docs/CREDENTIALS.local.md
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Data dumps (large)
+data/*.sql
+data/*.sql.zip
+data/*.db
+quran.sql.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

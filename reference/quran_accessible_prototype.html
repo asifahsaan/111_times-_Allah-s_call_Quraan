@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoorPath — Quran Understanding Prototype</title>
+  <style>
+    :root{
+      --bg:#071713;
+      --bg2:#0b221d;
+      --card:#102c25cc;
+      --card-solid:#102c25;
+      --soft:#173a32;
+      --text:#f5f1e8;
+      --muted:#b7c9bd;
+      --gold:#e6bd6b;
+      --gold2:#fff0bf;
+      --emerald:#5ee0a7;
+      --emerald2:#19a875;
+      --cream:#fff8e8;
+      --danger:#ff8c72;
+      --blue:#8bc7ff;
+      --shadow:0 22px 70px rgba(0,0,0,.35);
+      --radius:24px;
+      --radius2:34px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(94,224,167,.18), transparent 30%),
+        radial-gradient(circle at 80% 20%, rgba(230,189,107,.14), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(139,199,255,.09), transparent 28%),
+        linear-gradient(135deg, var(--bg), #030908 85%);
+      color:var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    .bg-orb{
+      position:fixed; inset:auto; border-radius:999px; filter:blur(20px); opacity:.42;
+      pointer-events:none; z-index:-1; animation:float 9s ease-in-out infinite;
+    }
+    .orb1{width:420px;height:420px;background:rgba(94,224,167,.13);left:-140px;top:110px}
+    .orb2{width:360px;height:360px;background:rgba(230,189,107,.13);right:-90px;top:20px;animation-delay:-2s}
+    .orb3{width:300px;height:300px;background:rgba(139,199,255,.08);left:42%;bottom:-110px;animation-delay:-4s}
+    @keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-26px) scale(1.04)}}
+
+    a{color:inherit;text-decoration:none}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer;border:0}
+
+    .container{width:min(1180px, calc(100% - 34px)); margin:0 auto;}
+    .glass{background:rgba(13,42,35,.64);border:1px solid rgba(255,255,255,.10);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+    .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.12);padding:9px 13px;border-radius:999px;color:var(--muted);background:rgba(255,255,255,.05);font-size:13px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:13px 18px;font-weight:760;color:#082018;background:linear-gradient(135deg,var(--emerald),#d6ffdf);box-shadow:0 10px 30px rgba(94,224,167,.22);transition:.25s ease}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(94,224,167,.30)}
+    .btn.secondary{color:var(--text);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);box-shadow:none}
+    .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#281b07;box-shadow:0 12px 30px rgba(230,189,107,.22)}
+    .muted{color:var(--muted)}
+    .goldText{color:var(--gold)}
+    .greenText{color:var(--emerald)}
+    .small{font-size:13px;line-height:1.6}
+    .urdu{line-height:1.9;letter-spacing:.1px}
+    .arabic{font-family: "Times New Roman", serif; direction:rtl; line-height:2.15; font-size:34px; color:#fff8df; text-align:right;}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);margin:20px 0}
+
+    header.landing-header{position:sticky;top:0;z-index:30;background:rgba(7,23,19,.72);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:14px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:-.02em}
+    .logo{width:44px;height:44px;border-radius:15px;background:conic-gradient(from 180deg,var(--gold),var(--emerald),#1c6b55,var(--gold));display:grid;place-items:center;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+    .logo svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+    .navlinks{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .navlinks a{color:var(--muted);padding:10px 12px;border-radius:999px;font-size:14px;transition:.2s}
+    .navlinks a:hover{color:var(--text);background:rgba(255,255,255,.07)}
+
+    .hero{padding:70px 0 48px;display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}
+    .hero h1{font-size:clamp(42px, 6vw, 82px);line-height:.98;margin:18px 0 18px;letter-spacing:-.065em}
+    .hero p.lead{font-size:19px;line-height:1.75;color:var(--muted);max-width:680px;margin:0 0 26px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .micro-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+    .phone-shell{position:relative;margin:auto;width:min(440px,100%);border-radius:42px;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.03));box-shadow:0 30px 100px rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.14);transform:rotate(1deg);animation:phoneIn 1s ease both}
+    @keyframes phoneIn{from{opacity:0;transform:translateY(30px) rotate(1deg)}to{opacity:1;transform:translateY(0) rotate(1deg)}}
+    .phone-screen{border-radius:32px;background:linear-gradient(180deg,#11372f,#071713);padding:18px;overflow:hidden;min-height:600px;position:relative}
+    .phone-screen:before{content:"";position:absolute;inset:-70px -40px auto auto;width:210px;height:210px;border-radius:999px;background:rgba(230,189,107,.12);filter:blur(10px)}
+    .daily-card{position:relative;padding:22px;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12)}
+    .daily-card .arabic{font-size:28px;margin:14px 0}
+    .mini-card{padding:14px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);margin-top:12px}
+    .progress-ring{width:84px;height:84px;border-radius:999px;background:conic-gradient(var(--emerald) 70%,rgba(255,255,255,.08) 0);display:grid;place-items:center;margin-left:auto}
+    .progress-ring span{width:64px;height:64px;border-radius:999px;background:#0b211d;display:grid;place-items:center;font-weight:900;color:var(--gold)}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 0}
+    .stat-card{padding:18px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);transition:.25s}
+    .stat-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.09)}
+    .stat-card b{display:block;font-size:32px;color:var(--gold);letter-spacing:-.04em}
+    .stat-card span{color:var(--muted);font-size:13px}
+
+    section.block{padding:42px 0}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+    .section-head h2{font-size:34px;letter-spacing:-.04em;margin:0}
+    .section-head p{max-width:650px;color:var(--muted);line-height:1.75;margin:8px 0 0}
+    .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .feature{padding:22px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);min-height:220px;position:relative;overflow:hidden}
+    .feature:after{content:"";position:absolute;width:120px;height:120px;right:-50px;top:-50px;background:rgba(230,189,107,.12);border-radius:999px;filter:blur(2px)}
+    .feature .icon{width:48px;height:48px;border-radius:16px;background:rgba(94,224,167,.12);display:grid;place-items:center;margin-bottom:16px;color:var(--emerald)}
+    .feature h3{margin:0 0 8px;font-size:20px}
+    .feature p{margin:0;color:var(--muted);line-height:1.75;font-size:14px}
+
+    /* App shell */
+    #app{display:none;min-height:100vh}
+    .app-shell{display:grid;grid-template-columns:278px minmax(0,1fr);gap:18px;padding:18px;min-height:100vh}
+    .sidebar{position:sticky;top:18px;height:calc(100vh - 36px);border-radius:30px;padding:18px;display:flex;flex-direction:column;overflow:hidden}
+    .side-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+    .side-title{font-weight:900;letter-spacing:-.02em}
+    .side-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .menu{display:flex;flex-direction:column;gap:8px;margin:10px 0;overflow:auto;padding-right:4px}
+    .menu button{display:flex;align-items:center;gap:12px;text-align:left;color:var(--muted);background:transparent;border-radius:18px;padding:13px 13px;transition:.22s}
+    .menu button:hover,.menu button.active{background:rgba(255,255,255,.08);color:var(--text)}
+    .menu button.active{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+    .menu .mi{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+    .side-bottom{margin-top:auto;padding:16px;border-radius:22px;background:linear-gradient(145deg,rgba(230,189,107,.15),rgba(94,224,167,.08));border:1px solid rgba(255,255,255,.09)}
+
+    .main{min-width:0;border-radius:30px;padding:20px;position:relative;overflow:hidden}
+    .app-top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+    .searchbar{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:10px 14px;min-width:min(540px,100%)}
+    .searchbar input{width:100%;background:transparent;color:var(--text);border:0;outline:none}
+    .profile{display:flex;align-items:center;gap:12px}
+    .avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--emerald));color:#082018;display:grid;place-items:center;font-weight:900}
+
+    .screen{display:none;animation:screenIn .34s ease both}
+    .screen.active{display:block}
+    @keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+    .dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+    .panel{border-radius:28px;padding:20px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 38px rgba(0,0,0,.12)}
+    .panel h2,.panel h3{margin-top:0;letter-spacing:-.03em}
+    .big-daily{min-height:390px;position:relative;overflow:hidden;background:
+      radial-gradient(circle at 90% 10%,rgba(230,189,107,.13),transparent 35%),
+      linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.035));}
+    .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .tag{font-size:12px;color:var(--muted);padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07)}
+    .action-box{padding:16px;border-radius:22px;background:rgba(94,224,167,.10);border:1px solid rgba(94,224,167,.18);line-height:1.7}
+    .timeline{display:flex;flex-direction:column;gap:10px}
+    .timeline-item{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+    .dot{width:28px;height:28px;border-radius:999px;background:rgba(230,189,107,.18);display:grid;place-items:center;color:var(--gold);font-weight:900;margin-top:2px}
+    .timeline-item b{display:block;margin-bottom:3px}.timeline-item span{color:var(--muted);font-size:13px;line-height:1.5}
+
+    .filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+    .chip{border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:var(--muted);transition:.2s}
+    .chip.active,.chip:hover{background:rgba(94,224,167,.16);color:var(--text);border-color:rgba(94,224,167,.28)}
+    .ayah-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .ayah-card{position:relative;min-height:280px;padding:18px;border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.09);transition:.25s ease;overflow:hidden}
+    .ayah-card:hover{transform:translateY(-5px);border-color:rgba(230,189,107,.35);box-shadow:0 22px 60px rgba(0,0,0,.22)}
+    .ayah-card .arabic{font-size:24px;margin:16px 0 10px;max-height:112px;overflow:hidden}
+    .ref-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .ref{color:var(--gold);font-weight:850;font-size:13px}
+    .bookmark{width:36px;height:36px;border-radius:13px;background:rgba(255,255,255,.07);color:var(--muted);transition:.2s}
+    .bookmark.on{background:rgba(230,189,107,.2);color:var(--gold)}
+    .card-actions{position:absolute;bottom:16px;left:18px;right:18px;display:flex;gap:9px}
+    .mini-btn{flex:1;border-radius:14px;padding:10px 11px;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.08);transition:.2s;font-size:13px}
+    .mini-btn:hover{background:rgba(255,255,255,.12)}
+    .mini-btn.primary{background:rgba(94,224,167,.16);border-color:rgba(94,224,167,.24);color:#dcffe9}
+
+    .topic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .topic-card{min-height:145px;padding:17px;border-radius:23px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);transition:.22s;display:flex;flex-direction:column;justify-content:space-between}
+    .topic-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.085)}
+    .topic-card b{font-size:18px}.topic-card span{font-size:13px;color:var(--muted);line-height:1.5}.topic-card .count{color:var(--gold);font-weight:850}
+
+    .course-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .module{padding:18px;border-radius:25px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}
+    .module-head{display:flex;justify-content:space-between;gap:12px;align-items:start;cursor:pointer}
+    .module h3{margin:0 0 7px}.module p{margin:0;color:var(--muted);line-height:1.6;font-size:14px}
+    .lesson-list{display:none;margin-top:14px;gap:9px;flex-direction:column}.module.open .lesson-list{display:flex}
+    .lesson{display:flex;justify-content:space-between;gap:8px;padding:12px;border-radius:17px;background:rgba(255,255,255,.06);color:var(--muted);font-size:13px}
+    .lesson.done{color:var(--emerald)}
+
+    .journal-layout{display:grid;grid-template-columns:1fr 370px;gap:14px}
+    textarea{width:100%;min-height:230px;resize:vertical;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:22px;color:var(--text);padding:16px;outline:none;line-height:1.7}
+    .note-list{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto}.note{padding:13px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}.note b{display:block;font-size:13px;color:var(--gold);margin-bottom:5px}.note p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+
+    .assistant-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+    .chatbox{height:560px;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+    .chat-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}.msg{max-width:82%;padding:13px 15px;border-radius:18px;line-height:1.65;font-size:14px}.msg.bot{background:rgba(255,255,255,.075);align-self:flex-start}.msg.user{background:rgba(94,224,167,.16);align-self:flex-end;color:#edfff4}.chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid rgba(255,255,255,.08)}.chat-input input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:999px;color:var(--text);padding:12px 14px;outline:none}
+
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.review-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-radius:17px;background:rgba(255,255,255,.06);margin-bottom:9px}.status{font-size:12px;padding:6px 9px;border-radius:999px}.status.ok{background:rgba(94,224,167,.14);color:var(--emerald)}.status.warn{background:rgba(230,189,107,.15);color:var(--gold)}
+
+    .drawer{position:fixed;right:18px;top:18px;bottom:18px;width:min(720px,calc(100% - 36px));z-index:80;border-radius:32px;transform:translateX(calc(100% + 30px));transition:.34s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;gap:12px}.drawer-body{padding:20px;overflow:auto}.close{width:42px;height:42px;border-radius:15px;background:rgba(255,255,255,.07);color:var(--text)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08)}.tab.active{color:var(--text);background:rgba(94,224,167,.15);border-color:rgba(94,224,167,.22)}.tab-panel{display:none}.tab-panel.active{display:block;animation:screenIn .25s ease both}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.info-box{padding:15px;border-radius:20px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);line-height:1.7}.info-box b{display:block;color:var(--gold);margin-bottom:5px}.word-table{display:grid;gap:9px}.word-row{display:grid;grid-template-columns:130px 1fr 1fr;gap:10px;padding:11px;border-radius:15px;background:rgba(255,255,255,.055);font-size:13px}.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:70;opacity:0;pointer-events:none;transition:.25s}.drawer-backdrop.show{opacity:1;pointer-events:auto}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(10px);display:none;place-items:center;z-index:100;padding:18px}.modal-backdrop.show{display:grid}.modal{width:min(720px,100%);border-radius:34px;padding:24px;background:linear-gradient(145deg,rgba(16,44,37,.96),rgba(7,23,19,.96));border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow);animation:modalIn .28s ease both}.modal h2{font-size:32px;letter-spacing:-.04em;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.75}.option-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.option{padding:15px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:var(--muted);text-align:left}.option.active{background:rgba(94,224,167,.14);border-color:rgba(94,224,167,.24);color:var(--text)}@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:#102c25;border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow);border-radius:999px;padding:12px 16px;z-index:120;transition:.25s;color:var(--text)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .confetti{position:fixed;width:8px;height:8px;border-radius:2px;z-index:130;pointer-events:none;animation:fall .9s ease forwards}@keyframes fall{to{transform:translateY(130px) rotate(360deg);opacity:0}}
+
+    .hide{display:none!important}
+
+    @media(max-width:1020px){.hero{grid-template-columns:1fr}.phone-shell{width:min(460px,100%)}.stats-grid,.feature-grid{grid-template-columns:repeat(2,1fr)}.app-shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.menu{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.dashboard-grid,.assistant-layout,.journal-layout,.admin-grid{grid-template-columns:1fr}.ayah-grid{grid-template-columns:repeat(2,1fr)}.topic-grid{grid-template-columns:repeat(2,1fr)}.course-grid{grid-template-columns:1fr}.app-top{align-items:flex-start;flex-direction:column}.searchbar{min-width:0;width:100%}}
+    @media(max-width:640px){.container{width:min(100% - 24px,1180px)}.navlinks{display:none}.hero{padding-top:38px}.hero h1{font-size:42px}.stats-grid,.feature-grid,.ayah-grid,.topic-grid{grid-template-columns:1fr}.phone-screen{min-height:auto}.app-shell{padding:10px}.main,.sidebar{border-radius:24px;padding:14px}.menu{grid-template-columns:repeat(2,1fr)}.menu button{font-size:13px}.arabic{font-size:27px}.option-grid{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}.word-row{grid-template-columns:1fr}.profile .muted{display:none}.drawer{right:10px;top:10px;bottom:10px;width:calc(100% - 20px)}}
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <div id="landing">
+    <header class="landing-header">
+      <div class="container topbar">
+        <div class="brand"><div class="logo">✦</div><div>NoorPath<br><span class="side-sub">Qur’an Understanding Platform</span></div></div>
+        <nav class="navlinks">
+          <a href="#concept">Concept</a>
+          <a href="#features">Features</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#prototype" onclick="startApp(event)">Open Prototype</a>
+        </nav>
+        <button class="btn gold" onclick="openOnboarding()">Start Demo</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" id="concept">
+        <div>
+          <span class="pill">✨ Prototype concept: “Allah ne mujhe kya kaha?”</span>
+          <h1>Qur’an ko samajhne ka rasta simple, structured aur actionable.</h1>
+          <p class="lead urdu">Yeh prototype Qur’an ke direct addresses ko center mein rakhta hai: <b>Ay logo</b>, <b>Ay insaan</b>, aur <b>Ay imaan walo</b>. User har ayah ko sirf read nahi karta — samajhta hai, reflection karta hai, aur daily action choose karta hai.</p>
+          <div class="hero-actions">
+            <button class="btn" onclick="openOnboarding()">Launch Clickable Prototype</button>
+            <button class="btn secondary" onclick="document.getElementById('features').scrollIntoView()">Explore Features</button>
+          </div>
+          <div class="micro-row">
+            <span class="pill">111 Direct Calls</span>
+            <span class="pill">Daily Action</span>
+            <span class="pill">Deep Dive Tafsir</span>
+            <span class="pill">Topic Search</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><b>89</b><span>Ay imaan walo</span></div>
+            <div class="stat-card"><b>20</b><span>Ay logo</span></div>
+            <div class="stat-card"><b>2</b><span>Ay insaan</span></div>
+            <div class="stat-card"><b>111</b><span>Direct address journey</span></div>
+          </div>
+        </div>
+        <div class="phone-shell">
+          <div class="phone-screen">
+            <div class="daily-card">
+              <div class="ref-row"><span class="pill">Today’s Direct Message</span><div class="progress-ring"><span>70%</span></div></div>
+              <div class="arabic">يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَقُولُوا قَوْلًا سَدِيدًا</div>
+              <p class="urdu muted">Ae imaan walo, Allah se daro aur seedhi/sachi baat kaha karo.</p>
+              <div class="mini-card"><b class="goldText">Aaj ka amal</b><br><span class="muted">Aaj exaggeration, half-truth aur backbiting se zubaan ko protect karein.</span></div>
+              <div class="mini-card"><b class="greenText">Reflection</b><br><span class="muted">Kya meri zubaan mere iman ko reflect karti hai?</span></div>
+              <button class="btn" style="width:100%;margin-top:14px" onclick="openOnboarding()">Continue Journey</button>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Truthfulness</span><span class="tag">Taqwa</span><span class="tag">Character</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="features">
+        <div class="section-head"><div><h2>Prototype modules</h2><p>Complete product workflow: onboarding se le kar daily ayah, topic search, deep dive, journal, assistant, aur scholar-review admin panel tak.</p></div></div>
+        <div class="feature-grid">
+          <div class="feature"><div class="icon">☀</div><h3>Daily Noor</h3><p>User ko roz ek direct-address ayah milti hai: simple meaning, command, daily action, aur reflection.</p></div>
+          <div class="feature"><div class="icon">111</div><h3>Direct Messages</h3><p>Ay imaan walo, Ay logo, Ay insaan — filters ke sath curated learning journey.</p></div>
+          <div class="feature"><div class="icon">⌕</div><h3>Topic Quran</h3><p>Parents, speech, justice, taqwa, business, sabr jaise topics par ayat discover karein.</p></div>
+          <div class="feature"><div class="icon">↧</div><h3>Deep Dive</h3><p>Har ayah par meaning, action, word-by-word, tafsir notes aur related ayat tabs.</p></div>
+          <div class="feature"><div class="icon">✎</div><h3>Reflection Journal</h3><p>User apni notes save karta hai: “Meri life mein yeh ayah kaise apply hoti hai?”</p></div>
+          <div class="feature"><div class="icon">✓</div><h3>Review Workflow</h3><p>Admin/scholar panel sample: explanation review, publish status, source references.</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="workflow">
+        <div class="section-head"><div><h2>Suggested product workflow</h2><p>User ko heavy tafsir app feel nahi hoti. Journey personal, clean, and action-oriented hoti hai.</p></div><button class="btn" onclick="openOnboarding()">Try Workflow</button></div>
+        <div class="panel timeline">
+          <div class="timeline-item"><div class="dot">1</div><div><b>Onboarding</b><span>User language, learning goal aur level select karta hai.</span></div></div>
+          <div class="timeline-item"><div class="dot">2</div><div><b>Daily Direct Message</b><span>Ek ayah, one simple explanation, one practical action.</span></div></div>
+          <div class="timeline-item"><div class="dot">3</div><div><b>Deep Dive</b><span>Tabs: meaning, action, words, tafsir, related ayat.</span></div></div>
+          <div class="timeline-item"><div class="dot">4</div><div><b>Reflect & Save</b><span>User journal note likhta hai, bookmark karta hai, action done mark karta hai.</span></div></div>
+          <div class="timeline-item"><div class="dot">5</div><div><b>Continue Course</b><span>111 direct calls ko short modules mein complete karta hai.</span></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="app">
+    <div class="app-shell">
+      <aside class="sidebar glass">
+        <div class="side-top"><div class="logo">✦</div><div><div class="side-title">NoorPath</div><div class="side-sub">Prototype v1.0</div></div></div>
+        <div class="menu" id="menu">
+          <button class="active" data-screen="dashboard"><span class="mi">⌂</span>Dashboard</button>
+          <button data-screen="messages"><span class="mi">111</span>Direct Messages</button>
+          <button data-screen="topics"><span class="mi">⌕</span>Topics</button>
+          <button data-screen="course"><span class="mi">▶</span>Course</button>
+          <button data-screen="journal"><span class="mi">✎</span>Journal</button>
+          <button data-screen="assistant"><span class="mi">AI</span>Guided Help</button>
+          <button data-screen="admin"><span class="mi">✓</span>Review Panel</button>
+        </div>
+        <div class="side-bottom">
+          <b>Content Safety Note</b>
+          <p class="small muted">Prototype data sample hai. Production mein Arabic text, translation, tafsir notes aur AI responses scholar/editor review ke baad publish hon.</p>
+          <button class="btn secondary" style="width:100%;margin-top:8px" onclick="backToLanding()">Back to Landing</button>
+        </div>
+      </aside>
+
+      <main class="main glass">
+        <div class="app-top">
+          <div class="searchbar"><span>⌕</span><input id="globalSearch" placeholder="Search: taqwa, parents, speech, justice..." oninput="handleGlobalSearch(this.value)"></div>
+          <div class="profile"><div class="avatar">SK</div><div><b>Salman</b><div class="muted small">Learning path: Beginner → Deep Dive</div></div></div>
+        </div>
+
+        <section id="screen-dashboard" class="screen active">
+          <div class="dashboard-grid">
+            <div class="panel big-daily" id="dailyPanel"></div>
+            <div class="panel">
+              <h3>Journey progress</h3>
+              <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin:0">
+                <div class="stat-card"><b id="doneCount">0</b><span>Actions done</span></div>
+                <div class="stat-card"><b id="bookmarkCount">0</b><span>Bookmarks</span></div>
+                <div class="stat-card"><b>7</b><span>Day plan</span></div>
+                <div class="stat-card"><b>12</b><span>Sample ayat loaded</span></div>
+              </div>
+              <div class="divider"></div>
+              <h3>Recommended next steps</h3>
+              <div class="timeline">
+                <div class="timeline-item"><div class="dot">1</div><div><b>Read today’s ayah</b><span>Simple explanation + daily action.</span></div></div>
+                <div class="timeline-item"><div class="dot">2</div><div><b>Open deep dive</b><span>See command, prohibition, words, tafsir notes.</span></div></div>
+                <div class="timeline-item"><div class="dot">3</div><div><b>Write reflection</b><span>One line: “Aaj main is par kaise amal karunga?”</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="section-head"><div><h2>Recently explored</h2><p>Prototype mein cards clickable hain. Deep-dive drawer open karein.</p></div><button class="btn secondary" onclick="showScreen('messages')">View all</button></div>
+            <div class="ayah-grid" id="recentGrid"></div>
+          </div>
+        </section>
+
+        <section id="screen-messages" class="screen">
+          <div class="section-head"><div><h2>111 Direct Messages</h2><p>Original product mein yahan 111 ayat ka complete curated database hoga. Is prototype mein representative sample data loaded hai.</p></div></div>
+          <div class="filterbar" id="filterbar">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="Ay imaan walo">Ay imaan walo</button>
+            <button class="chip" data-filter="Ay logo">Ay logo</button>
+            <button class="chip" data-filter="Ay insaan">Ay insaan</button>
+            <button class="chip" data-filter="bookmarked">Bookmarked</button>
+          </div>
+          <div class="ayah-grid" id="ayahGrid"></div>
+        </section>
+
+        <section id="screen-topics" class="screen">
+          <div class="section-head"><div><h2>Topic-based Qur’an</h2><p>User apni life situation ke hisaab se ayat discover karta hai: parents, speech, business ethics, justice, taqwa, sabr.</p></div></div>
+          <div class="topic-grid" id="topicGrid"></div>
+          <div class="panel" style="margin-top:16px"><h3 id="topicResultTitle">Select a topic</h3><div class="ayah-grid" id="topicResults"></div></div>
+        </section>
+
+        <section id="screen-course" class="screen">
+          <div class="section-head"><div><h2>Course: Allah ne mujhe kya kaha?</h2><p>111 direct calls ko short learning modules mein convert karne ka complete product idea.</p></div><button class="btn" onclick="completeLesson()">Mark next lesson done</button></div>
+          <div class="course-grid" id="courseGrid"></div>
+        </section>
+
+        <section id="screen-journal" class="screen">
+          <div class="section-head"><div><h2>Reflection Journal</h2><p>Qur’an understanding ka goal sirf information nahi — transformation hai.</p></div></div>
+          <div class="journal-layout">
+            <div class="panel">
+              <h3>Write your reflection</h3>
+              <p class="muted small">Prompt: “Is ayah se Allah mujhe kya change karne ko keh raha hai?”</p>
+              <select id="journalAyah" style="width:100%;background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px;margin-bottom:12px"></select>
+              <textarea id="journalText" placeholder="Aaj meri reflection..."></textarea>
+              <button class="btn" style="margin-top:12px" onclick="saveJournal()">Save Reflection</button>
+            </div>
+            <div class="panel"><h3>Saved notes</h3><div class="note-list" id="notesList"></div></div>
+          </div>
+        </section>
+
+        <section id="screen-assistant" class="screen">
+          <div class="section-head"><div><h2>Guided Help Assistant</h2><p>Production mein AI sirf verified tafsir/content library se answer karega. Yeh prototype mock assistant hai.</p></div></div>
+          <div class="assistant-layout">
+            <div class="chatbox">
+              <div class="chat-messages" id="chatMessages">
+                <div class="msg bot">Assalamualaikum. Aap topic likhein: <b>parents</b>, <b>speech</b>, <b>taqwa</b>, <b>justice</b>, <b>news</b>, <b>business</b>. Main relevant ayah aur practical action suggest karunga.</div>
+              </div>
+              <div class="chat-input"><input id="chatInput" placeholder="Example: mujhe gussa aur speech control chahiye" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send</button></div>
+            </div>
+            <div class="panel">
+              <h3>Guardrails</h3>
+              <div class="timeline">
+                <div class="timeline-item"><div class="dot">✓</div><div><b>Verified sources only</b><span>Qur’an text, approved translations, tafsir references.</span></div></div>
+                <div class="timeline-item"><div class="dot">✓</div><div><b>No fatwa mode</b><span>Complex fiqh questions scholar referral.</span></div></div>
+                <div class="timeline-item"><div class="dot">✓</div><div><b>Clear citations</b><span>Every explanation linked to source.</span></div></div>
+                <div class="timeline-item"><div class="dot">✓</div><div><b>Human review</b><span>Public content approval workflow.</span></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-admin" class="screen">
+          <div class="section-head"><div><h2>Scholar / Editor Review Panel</h2><p>Prototype admin workflow: content draft → review → approved → published.</p></div></div>
+          <div class="admin-grid">
+            <div class="panel"><h3>Pending review</h3><div id="reviewList"></div></div>
+            <div class="panel"><h3>Publish checklist</h3><div class="timeline">
+              <div class="timeline-item"><div class="dot">1</div><div><b>Arabic verified</b><span>Tanzil/Quran source comparison.</span></div></div>
+              <div class="timeline-item"><div class="dot">2</div><div><b>Translation license checked</b><span>Only permitted translations used.</span></div></div>
+              <div class="timeline-item"><div class="dot">3</div><div><b>Tafsir note reviewed</b><span>Scholar/editor approval required.</span></div></div>
+              <div class="timeline-item"><div class="dot">4</div><div><b>AI output tested</b><span>RAG retrieval and citation quality checked.</span></div></div>
+            </div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer glass" id="drawer">
+    <div class="drawer-head"><div><b id="drawerTitle">Ayah Detail</b><div class="muted small" id="drawerSub"></div></div><button class="close" onclick="closeDrawer()">✕</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="modal-backdrop" id="onboarding">
+    <div class="modal">
+      <span class="pill">Setup your demo journey</span>
+      <h2>Qur’an understanding ko personal banayein.</h2>
+      <p>Prototype mein user apni language aur goal select karta hai. Phir app usko daily direct-message learning path par le jati hai.</p>
+      <div class="option-grid" id="onboardOptions">
+        <button class="option active">Roman Urdu<br><span class="muted small">Simple explanation</span></button>
+        <button class="option">English<br><span class="muted small">Bilingual mode</span></button>
+        <button class="option">Deep Study<br><span class="muted small">Tafsir + words</span></button>
+      </div>
+      <div class="option-grid">
+        <button class="option active">Daily Action</button>
+        <button class="option">Topic Search</button>
+        <button class="option">111 Course</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn secondary" onclick="closeOnboarding()">Cancel</button><button class="btn" onclick="startApp()">Enter Prototype</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+<script>
+const ayat = [
+  {
+    id:1, category:'Ay imaan walo', ref:'Al-Baqarah 2:183',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ',
+    urdu:'Ae imaan walo, tum par roza farz kiya gaya, jaise tum se pehle logon par farz kiya gaya tha, taake tum taqwa hasil karo.',
+    english:'O believers, fasting is prescribed for you as it was prescribed for those before you, so that you may become mindful of Allah.',
+    simple:'Roza sirf bhook ka naam nahi. Yeh self-control, taqwa aur Allah ki obedience ki training hai.',
+    command:'Roza rakho aur usay taqwa ki training samjho.',
+    avoid:'Roze ko sirf routine ya culture bana dena.',
+    action:'Aaj ek habit identify karein jise Allah ke liye control karna hai.',
+    reflection:'Meri life mein kis desire ko discipline ki zarurat hai?',
+    tafsir:'Classical tafsir ke mutabiq fasting ka maqsad taqwa paida karna hai — yani Allah-conscious self-restraint.',
+    words:[['الصِّيَام','Fasting','Self-restraint and worship'],['تَتَّقُونَ','Taqwa','Allah-conscious protection']],
+    topics:['taqwa','fasting','discipline','worship']
+  },
+  {
+    id:2, category:'Ay imaan walo', ref:'An-Nisa 4:59',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا أَطِيعُوا اللَّهَ وَأَطِيعُوا الرَّسُولَ وَأُولِي الْأَمْرِ مِنكُمْ',
+    urdu:'Ae imaan walo, Allah ki ita’at karo, Rasool ki ita’at karo, aur apne mein se zimmedar authority ki.',
+    english:'O believers, obey Allah and obey the Messenger and those in authority among you.',
+    simple:'Muslim life mein guidance ka order clear hai: Allah, Rasool ﷺ, phir legitimate authority — jab tak Allah/Rasool ke khilaf na ho.',
+    command:'Allah aur Rasool ﷺ ki guidance ko final authority banao.',
+    avoid:'Apni nafsani preference ko deen par priority dena.',
+    action:'Aaj ek decision mein check karein: Allah aur Rasool ﷺ ki guidance kya hai?',
+    reflection:'Mere decisions ka asli reference point kya hota hai?',
+    tafsir:'Is ayah ko governance, obedience, dispute resolution aur prophetic authority ke context mein explain kiya jata hai.',
+    words:[['أَطِيعُوا','Obey','Conscious compliance'],['الرَّسُول','The Messenger','Prophetic guidance']],
+    topics:['obedience','leadership','decision','faith']
+  },
+  {
+    id:3, category:'Ay imaan walo', ref:'Al-Ahzab 33:70',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَقُولُوا قَوْلًا سَدِيدًا',
+    urdu:'Ae imaan walo, Allah se daro aur seedhi/sachi baat kaha karo.',
+    english:'O believers, be mindful of Allah and say what is right.',
+    simple:'Iman sirf dil mein nahi, zubaan mein bhi nazar aata hai. Seedhi, sachchi aur responsible baat karna taqwa ka hissa hai.',
+    command:'Sachchi, seedhi aur constructive baat karo.',
+    avoid:'Jhoot, exaggeration, half-truth, gheebat aur careless speech.',
+    action:'Aaj ek conversation mein intentionally clear aur honest baat karein.',
+    reflection:'Kya meri zubaan logon ko safe feel karwati hai?',
+    tafsir:'Qawl-e-sadeed ka matlab seedhi, durust, haq aur maslihat wali baat bataya gaya hai.',
+    words:[['اتَّقُوا','Have taqwa','Be mindful of Allah'],['قَوْلًا سَدِيدًا','Straight speech','Correct and upright speech']],
+    topics:['speech','truth','taqwa','character']
+  },
+  {
+    id:4, category:'Ay imaan walo', ref:'Al-Hujurat 49:6',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا إِن جَاءَكُمْ فَاسِقٌ بِنَبَإٍ فَتَبَيَّنُوا',
+    urdu:'Ae imaan walo, agar koi fasiq tumhare paas koi khabar laaye to uski tahqeeq kar lo.',
+    english:'O believers, if an unreliable person brings you news, verify it.',
+    simple:'Islam information hygiene sikhata hai. Har forwarded message, rumor, ya accusation bina verify kiye share nahi karni.',
+    command:'Khabar verify karo.',
+    avoid:'Rumor spread karna, screenshot culture, bina proof blame lagana.',
+    action:'Aaj koi bhi sensitive message forward karne se pehle source check karein.',
+    reflection:'Kya main information ka amanatdar hoon?',
+    tafsir:'Ayah social harm se bachati hai: misinformation se qoum, family aur individuals ko nuksan ho sakta hai.',
+    words:[['نَبَإٍ','News','Important report'],['فَتَبَيَّنُوا','Verify','Investigate carefully']],
+    topics:['news','verification','speech','justice']
+  },
+  {
+    id:5, category:'Ay imaan walo', ref:'Al-Hujurat 49:11',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا لَا يَسْخَرْ قَوْمٌ مِّن قَوْمٍ',
+    urdu:'Ae imaan walo, koi qoum doosri qoum ka mazaaq na udaaye.',
+    english:'O believers, do not let one group ridicule another.',
+    simple:'Mazaq, tanz, labels aur naam bigarna chhoti baat lagti hai, lekin Qur’an isay iman ke adab ke khilaf batata hai.',
+    command:'Logon ki dignity protect karo.',
+    avoid:'Mockery, sarcasm, bullying, nicknames, public humiliation.',
+    action:'Aaj kisi ek person ko respect ke sath address karein jisko normally log lightly lete hain.',
+    reflection:'Kya meri humor kisi ki izzat ko damage karti hai?',
+    tafsir:'Ayah believers ki social ethics banati hai: dignity, brotherhood and humility.',
+    words:[['لَا يَسْخَرْ','Do not ridicule','No mockery'],['قَوْمٌ','A people/group','Community or people']],
+    topics:['respect','speech','community','character']
+  },
+  {
+    id:6, category:'Ay imaan walo', ref:'Al-Hujurat 49:12',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا اجْتَنِبُوا كَثِيرًا مِّنَ الظَّنِّ إِنَّ بَعْضَ الظَّنِّ إِثْمٌ',
+    urdu:'Ae imaan walo, bohat se gumaan se bacho; beshak kuch gumaan gunah hota hai.',
+    english:'O believers, avoid much suspicion; indeed some suspicion is sinful.',
+    simple:'Qur’an dil aur society dono ko protect karta hai: bad-gumani, spying aur gheebat se relationships toot jate hain.',
+    command:'Good assumption rakho aur unnecessary suspicion se bacho.',
+    avoid:'Bad-gumani, spying, gheebat.',
+    action:'Aaj kisi ke baare mein negative assumption ko verify kiye bina accept na karein.',
+    reflection:'Kya main logon ke intentions judge karne mein jaldi karta hoon?',
+    tafsir:'Is passage mein suspicion, tajassus aur backbiting ko connected social diseases ke taur par mention kiya gaya.',
+    words:[['اجْتَنِبُوا','Avoid','Stay away from'],['الظَّنِّ','Suspicion','Assumption or conjecture']],
+    topics:['gheebat','suspicion','relationships','speech']
+  },
+  {
+    id:7, category:'Ay logo', ref:'Al-Baqarah 2:21',
+    arabic:'يَا أَيُّهَا النَّاسُ اعْبُدُوا رَبَّكُمُ الَّذِي خَلَقَكُمْ وَالَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ',
+    urdu:'Ae logo, apne Rabb ki ibadat karo jis ne tumhein aur tum se pehle logon ko paida kiya, taake tum taqwa hasil karo.',
+    english:'O humanity, worship your Lord, Who created you and those before you, so that you may become mindful of Him.',
+    simple:'Qur’an ki basic call: jis Allah ne paida kiya, usi ki ibadat karo. Creation ka natural response worship hai.',
+    command:'Sirf Allah ki ibadat karo.',
+    avoid:'Creation ko Creator se zyada priority dena.',
+    action:'Aaj ek namaz ko extra attention ke sath ada karein.',
+    reflection:'Meri daily life mein ibadat ka central place kahan hai?',
+    tafsir:'Ayah tawheed aur ubudiyyah ki universal invitation hai — sab insano ko address karti hai.',
+    words:[['اعْبُدُوا','Worship','Serve and submit'],['رَبَّكُمُ','Your Lord','Sustainer and Master']],
+    topics:['worship','taqwa','purpose','creator']
+  },
+  {
+    id:8, category:'Ay logo', ref:'An-Nisa 4:1',
+    arabic:'يَا أَيُّهَا النَّاسُ اتَّقُوا رَبَّكُمُ الَّذِي خَلَقَكُم مِّن نَّفْسٍ وَاحِدَةٍ',
+    urdu:'Ae logo, apne Rabb se daro jis ne tumhein ek jaan se paida kiya.',
+    english:'O humanity, be mindful of your Lord, Who created you from a single soul.',
+    simple:'Human dignity aur family ties ka base yeh hai ke sab ka origin common hai. Taqwa aur relationships dono important hain.',
+    command:'Allah se daro aur kinship rights ka khayal rakho.',
+    avoid:'Takabbur, family rights ignore karna, human superiority complex.',
+    action:'Aaj ek rishtedar ya family member ko kindness message bhejein.',
+    reflection:'Kya main relationships ko Allah ki amanat samajhta hoon?',
+    tafsir:'Ayah human origin, family system aur social responsibility ke themes ko connect karti hai.',
+    words:[['اتَّقُوا','Have taqwa','Be mindful'],['نَّفْسٍ وَاحِدَةٍ','Single soul','Common human origin']],
+    topics:['family','taqwa','humanity','relationships']
+  },
+  {
+    id:9, category:'Ay logo', ref:'Al-Hujurat 49:13',
+    arabic:'يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُم مِّن ذَكَرٍ وَأُنثَىٰ وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا',
+    urdu:'Ae logo, Hum ne tumhein ek mard aur ek aurat se paida kiya aur tumhein qoum aur qabeelay banaya taake tum ek doosre ko pehchano.',
+    english:'O humanity, We created you from a male and a female and made you peoples and tribes so that you may know one another.',
+    simple:'Race, tribe, nationality superiority ka base nahi. Allah ke nazdeek izzat ka scale taqwa hai.',
+    command:'Diversity ko recognition aur respect ke liye use karo.',
+    avoid:'Racism, tribal pride, caste superiority, nationalism arrogance.',
+    action:'Aaj kisi different background wale person ke liye respect show karein.',
+    reflection:'Kya meri identity mujhe humble banati hai ya arrogant?',
+    tafsir:'Ayah social equality aur taqwa-based honor ka foundational principle deti hai.',
+    words:[['لِتَعَارَفُوا','Know one another','Mutual recognition'],['أَتْقَاكُمْ','Most mindful','Highest in taqwa']],
+    topics:['equality','taqwa','community','respect']
+  },
+  {
+    id:10, category:'Ay insaan', ref:'Al-Infitar 82:6',
+    arabic:'يَا أَيُّهَا الْإِنسَانُ مَا غَرَّكَ بِرَبِّكَ الْكَرِيمِ',
+    urdu:'Ae insaan, tujhe apne karam wale Rabb ke baare mein kis cheez ne dhoka diya?',
+    english:'O humanity, what has deceived you concerning your generous Lord?',
+    simple:'Yeh ayah insaan ko wake-up call deti hai: Allah ki generosity ko disobedience ka excuse mat banao.',
+    command:'Apne Rabb ki taraf hosh ke sath wapas aao.',
+    avoid:'Ghaflat, overconfidence, Allah ki mercy ko lightly lena.',
+    action:'Aaj 2 minute sincere tawbah aur gratitude karein.',
+    reflection:'Mujhe Allah se door karne wali sab se badi deception kya hai?',
+    tafsir:'Ayah accountability se pehle human heedlessness ko challenge karti hai.',
+    words:[['غَرَّكَ','Deceived you','What deluded you'],['الْكَرِيمِ','Generous','Noble and gracious Lord']],
+    topics:['tawbah','accountability','gratitude','heart']
+  },
+  {
+    id:11, category:'Ay insaan', ref:'Al-Inshiqaq 84:6',
+    arabic:'يَا أَيُّهَا الْإِنسَانُ إِنَّكَ كَادِحٌ إِلَىٰ رَبِّكَ كَدْحًا فَمُلَاقِيهِ',
+    urdu:'Ae insaan, tu apne Rabb ki taraf mehnat karta hua ja raha hai, phir us se milne wala hai.',
+    english:'O humanity, you are striving toward your Lord and will meet Him.',
+    simple:'Life directionless nahi. Har din, har effort akhirkar Allah ki mulaqat ki taraf ja raha hai.',
+    command:'Apni mehnat ko akhirat-conscious banao.',
+    avoid:'Zindagi ko sirf duniya ka project samajhna.',
+    action:'Aaj apne kaam ya business mein ek cheez Allah ke liye improve karein.',
+    reflection:'Main jis direction mein bhaag raha hoon, kya woh Allah ki mulaqat ke liye ready kar rahi hai?',
+    tafsir:'Ayah human toil and inevitable meeting with Allah ko highlight karti hai.',
+    words:[['كَادِحٌ','Striving','Laboring with effort'],['فَمُلَاقِيهِ','Will meet Him','Inevitable meeting']],
+    topics:['akhirah','purpose','work','accountability']
+  },
+  {
+    id:12, category:'Ay imaan walo', ref:'Al-Ma’idah 5:8',
+    arabic:'يَا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ لِلَّهِ شُهَدَاءَ بِالْقِسْطِ',
+    urdu:'Ae imaan walo, Allah ke liye mazbooti se kharay hone wale aur insaf ke gawah bano.',
+    english:'O believers, stand firm for Allah as witnesses with justice.',
+    simple:'Justice sirf apno ke liye nahi. Believer ka standard Allah ke liye fair hona hai, even when emotions involved hon.',
+    command:'Insaf par qaim raho.',
+    avoid:'Bias, unfair testimony, dushmani ki wajah se injustice.',
+    action:'Aaj ek judgment mein apni bias identify karein.',
+    reflection:'Kya main apne faiday ke khilaf bhi fair reh sakta hoon?',
+    tafsir:'Ayah justice as worship ka principle deti hai: qist, testimony, and fairness.',
+    words:[['قَوَّامِينَ','Stand firmly','Persistent upholders'],['الْقِسْطِ','Justice','Equity and fairness']],
+    topics:['justice','business','ethics','character']
+  }
+];
+
+const topics = [
+  {name:'Taqwa', key:'taqwa', desc:'Allah-conscious living, discipline, intention.'},
+  {name:'Speech', key:'speech', desc:'Truth, verification, no mockery, no gheebat.'},
+  {name:'Parents & Family', key:'family', desc:'Kinship, mercy, responsibility.'},
+  {name:'Justice', key:'justice', desc:'Fairness, testimony, no bias.'},
+  {name:'Business Ethics', key:'business', desc:'Amanah, honesty, accountability.'},
+  {name:'Akhirah', key:'akhirah', desc:'Meeting Allah, accountability, purpose.'},
+  {name:'Tawbah', key:'tawbah', desc:'Return, humility, gratitude.'},
+  {name:'Community', key:'community', desc:'Respect, equality, brotherhood.'}
+];
+
+const courseModules = [
+  {title:'Module 1: The Direct Call', desc:'What does it mean when Qur’an says Ay imaan walo / Ay logo?', lessons:['Why direct address matters','How to listen personally','Respecting context']},
+  {title:'Module 2: Ay Logo', desc:'Universal human guidance: worship, origin, dignity, accountability.', lessons:['Worship your Lord','Human origin','Diversity and taqwa']},
+  {title:'Module 3: Ay Insaan', desc:'Wake-up calls for the individual human being.', lessons:['What deceived you?','You are returning to Allah']},
+  {title:'Module 4: Ay Imaan Walo', desc:'Believer-specific commands and character training.', lessons:['Fasting and taqwa','Obedience','Speech ethics']},
+  {title:'Module 5: Social Purification', desc:'Rumors, mockery, suspicion, gheebat and community damage.', lessons:['Verify news','No mockery','Avoid suspicion']},
+  {title:'Module 6: Action Plan', desc:'Turning ayat into daily habits.', lessons:['One ayah one action','Reflection journaling','Weekly review']}
+];
+
+let state = {
+  screen:'dashboard',
+  filter:'all',
+  selectedTopic:null,
+  bookmarks: JSON.parse(localStorage.getItem('np_bookmarks') || '[]'),
+  done: JSON.parse(localStorage.getItem('np_done') || '[]'),
+  notes: JSON.parse(localStorage.getItem('np_notes') || '[]'),
+  lessonDone: Number(localStorage.getItem('np_lessonDone') || '0'),
+  dailyId: Number(localStorage.getItem('np_dailyId') || '3')
+};
+
+function persist(){
+  localStorage.setItem('np_bookmarks', JSON.stringify(state.bookmarks));
+  localStorage.setItem('np_done', JSON.stringify(state.done));
+  localStorage.setItem('np_notes', JSON.stringify(state.notes));
+  localStorage.setItem('np_lessonDone', String(state.lessonDone));
+  localStorage.setItem('np_dailyId', String(state.dailyId));
+}
+
+function openOnboarding(){ document.getElementById('onboarding').classList.add('show'); }
+function closeOnboarding(){ document.getElementById('onboarding').classList.remove('show'); }
+function startApp(e){
+  if(e) e.preventDefault();
+  closeOnboarding();
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+  showScreen('dashboard');
+  toast('Prototype launched');
+}
+function backToLanding(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('landing').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showScreen(name){
+  state.screen = name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+  if(name==='messages') renderAyahGrid();
+  if(name==='topics') renderTopics();
+  if(name==='course') renderCourse();
+  if(name==='journal') renderJournal();
+  if(name==='admin') renderAdmin();
+}
+
+document.querySelectorAll('#menu button').forEach(btn=>btn.addEventListener('click',()=>showScreen(btn.dataset.screen)));
+document.querySelectorAll('#onboardOptions .option').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#onboardOptions .option').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}));
+document.querySelectorAll('#filterbar .chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#filterbar .chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');state.filter=btn.dataset.filter;renderAyahGrid()}));
+
+function ayahById(id){ return ayat.find(a=>a.id===id) || ayat[0]; }
+function escapeHtml(str){ return String(str).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+function chipTags(a){ return a.topics.slice(0,3).map(t=>`<span class="tag">${t}</span>`).join(''); }
+
+function renderDaily(){
+  const a = ayahById(state.dailyId);
+  document.getElementById('dailyPanel').innerHTML = `
+    <div class="ref-row"><span class="pill">${a.category}</span><button class="bookmark ${state.bookmarks.includes(a.id)?'on':''}" onclick="toggleBookmark(${a.id})">★</button></div>
+    <h2 style="font-size:34px;margin:16px 0 6px">Today’s Direct Message</h2>
+    <div class="ref">${a.ref}</div>
+    <div class="arabic">${a.arabic}</div>
+    <p class="urdu muted">${a.urdu}</p>
+    <div class="action-box"><b>Aaj ka amal:</b> ${a.action}</div>
+    <div class="tag-row">${chipTags(a)}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn" onclick="openDrawer(${a.id})">Deep Dive</button>
+      <button class="btn secondary" onclick="markDone(${a.id})">Mark Action Done</button>
+      <button class="btn secondary" onclick="randomDaily()">New Sample</button>
+    </div>`;
+}
+
+function renderRecent(){
+  const ids = [3,4,10];
+  document.getElementById('recentGrid').innerHTML = ids.map(id=>renderAyahCard(ayahById(id))).join('');
+}
+
+function renderAyahCard(a){
+  const bookmarked = state.bookmarks.includes(a.id);
+  return `<article class="ayah-card">
+    <div class="ref-row"><span class="ref">${a.ref}</span><button class="bookmark ${bookmarked?'on':''}" onclick="event.stopPropagation();toggleBookmark(${a.id})">★</button></div>
+    <span class="tag">${a.category}</span>
+    <div class="arabic">${a.arabic}</div>
+    <p class="urdu muted small">${a.simple}</p>
+    <div class="tag-row">${chipTags(a)}</div>
+    <div class="card-actions"><button class="mini-btn primary" onclick="openDrawer(${a.id})">Deep Dive</button><button class="mini-btn" onclick="markDone(${a.id})">Action Done</button></div>
+  </article>`;
+}
+
+function renderAyahGrid(query){
+  let list = [...ayat];
+  const q = (query || document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+  if(state.filter && state.filter !== 'all'){
+    if(state.filter==='bookmarked') list = list.filter(a=>state.bookmarks.includes(a.id));
+    else list = list.filter(a=>a.category===state.filter);
+  }
+  if(q){
+    list = list.filter(a => [a.ref,a.category,a.simple,a.command,a.action,a.urdu,a.english,...a.topics].join(' ').toLowerCase().includes(q));
+  }
+  document.getElementById('ayahGrid').innerHTML = list.length ? list.map(renderAyahCard).join('') : `<div class="panel" style="grid-column:1/-1">No ayah found for this filter.</div>`;
+}
+
+function renderTopics(){
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = topics.map(t=>{
+    const count = ayat.filter(a=>a.topics.includes(t.key)).length;
+    return `<button class="topic-card" onclick="selectTopic('${t.key}')"><b>${t.name}</b><span>${t.desc}</span><span class="count">${count} sample ayat</span></button>`;
+  }).join('');
+  if(!state.selectedTopic) selectTopic('speech'); else selectTopic(state.selectedTopic);
+}
+function selectTopic(key){
+  state.selectedTopic=key;
+  const topic=topics.find(t=>t.key===key);
+  const results=ayat.filter(a=>a.topics.includes(key));
+  document.getElementById('topicResultTitle').textContent = `${topic.name} — related ayat`;
+  document.getElementById('topicResults').innerHTML = results.length ? results.map(renderAyahCard).join('') : '<p class="muted">No sample yet.</p>';
+}
+
+function renderCourse(){
+  document.getElementById('courseGrid').innerHTML = courseModules.map((m,idx)=>`
+    <div class="module ${idx===0?'open':''}">
+      <div class="module-head" onclick="this.closest('.module').classList.toggle('open')">
+        <div><h3>${m.title}</h3><p>${m.desc}</p></div><span class="pill">${idx < Math.ceil(state.lessonDone/3) ? 'Active' : 'Open'}</span>
+      </div>
+      <div class="lesson-list">${m.lessons.map((l,i)=>{
+        const n=idx*3+i+1; return `<div class="lesson ${n<=state.lessonDone?'done':''}"><span>${n}. ${l}</span><span>${n<=state.lessonDone?'Done':'5 min'}</span></div>`
+      }).join('')}</div>
+    </div>`).join('');
+}
+function completeLesson(){ state.lessonDone=Math.min(state.lessonDone+1,18); persist(); renderCourse(); toast('Lesson marked done'); confetti(); }
+
+function renderJournal(){
+  document.getElementById('journalAyah').innerHTML = ayat.map(a=>`<option value="${a.id}">${a.ref} — ${a.category}</option>`).join('');
+  renderNotes();
+}
+function saveJournal(){
+  const ayahId=Number(document.getElementById('journalAyah').value);
+  const text=document.getElementById('journalText').value.trim();
+  if(!text){toast('Write a reflection first'); return;}
+  const a=ayahById(ayahId);
+  state.notes.unshift({id:Date.now(), ref:a.ref, text, date:new Date().toLocaleString()});
+  document.getElementById('journalText').value='';
+  persist(); renderNotes(); toast('Reflection saved');
+}
+function renderNotes(){
+  const el=document.getElementById('notesList');
+  el.innerHTML = state.notes.length ? state.notes.map(n=>`<div class="note"><b>${n.ref} • ${n.date}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="muted small">No notes yet. Write your first reflection.</p>`;
+}
+
+function renderAdmin(){
+  document.getElementById('reviewList').innerHTML = ayat.slice(0,6).map((a,i)=>`<div class="review-row"><div><b>${a.ref}</b><div class="muted small">${a.category} • explanation draft</div></div><span class="status ${i%3===0?'warn':'ok'}">${i%3===0?'Needs review':'Approved'}</span></div>`).join('');
+}
+
+function openDrawer(id){
+  const a=ayahById(id);
+  document.getElementById('drawerTitle').textContent = a.ref;
+  document.getElementById('drawerSub').textContent = a.category + ' • Deep Dive';
+  document.getElementById('drawerBody').innerHTML = `
+    <span class="pill">${a.category}</span>
+    <div class="arabic" style="margin:14px 0 8px">${a.arabic}</div>
+    <p class="urdu muted">${a.urdu}</p>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(event,'meaning')">Meaning</button>
+      <button class="tab" onclick="switchTab(event,'action')">Action</button>
+      <button class="tab" onclick="switchTab(event,'words')">Words</button>
+      <button class="tab" onclick="switchTab(event,'tafsir')">Tafsir Notes</button>
+      <button class="tab" onclick="switchTab(event,'related')">Related</button>
+    </div>
+    <div id="tab-meaning" class="tab-panel active">
+      <div class="info-grid"><div class="info-box"><b>Simple meaning</b>${a.simple}</div><div class="info-box"><b>English meaning</b>${a.english}</div></div>
+    </div>
+    <div id="tab-action" class="tab-panel">
+      <div class="info-grid"><div class="info-box"><b>Allah ka hukam</b>${a.command}</div><div class="info-box"><b>Kis se bachna hai</b>${a.avoid}</div><div class="info-box"><b>Aaj ka amal</b>${a.action}</div><div class="info-box"><b>Reflection question</b>${a.reflection}</div></div>
+      <button class="btn" style="margin-top:14px" onclick="markDone(${a.id})">Mark Action Done</button>
+    </div>
+    <div id="tab-words" class="tab-panel"><div class="word-table">${a.words.map(w=>`<div class="word-row"><b>${w[0]}</b><span>${w[1]}</span><span class="muted">${w[2]}</span></div>`).join('')}</div></div>
+    <div id="tab-tafsir" class="tab-panel"><div class="info-box"><b>Short tafsir note</b>${a.tafsir}<br><br><span class="muted small">Production version: yahan Ibn Kathir, Ma’arif-ul-Qur’an, Tafheem, Sa’di, etc. ka licensed/approved summary source ke sath link hoga.</span></div></div>
+    <div id="tab-related" class="tab-panel"><div class="tag-row">${a.topics.map(t=>`<span class="tag">${t}</span>`).join('')}</div><div class="ayah-grid" style="grid-template-columns:1fr">${ayat.filter(x=>x.id!==a.id && x.topics.some(t=>a.topics.includes(t))).slice(0,2).map(renderAyahCard).join('')}</div></div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn secondary" onclick="toggleBookmark(${a.id})">${state.bookmarks.includes(a.id)?'Remove Bookmark':'Bookmark'}</button><button class="btn secondary" onclick="showScreen('journal'); closeDrawer(); document.getElementById('journalAyah').value='${a.id}'">Write Reflection</button></div>
+  `;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerBackdrop').classList.add('show');
+}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerBackdrop').classList.remove('show')}
+function switchTab(evt,name){
+  const root=evt.target.closest('.drawer-body');
+  root.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  root.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  evt.target.classList.add('active');
+  root.querySelector('#tab-'+name).classList.add('active');
+}
+
+function toggleBookmark(id){
+  if(state.bookmarks.includes(id)) state.bookmarks = state.bookmarks.filter(x=>x!==id); else state.bookmarks.push(id);
+  persist(); updateCounts(); renderDaily(); renderRecent(); if(state.screen==='messages') renderAyahGrid(); if(state.screen==='topics') renderTopics(); toast(state.bookmarks.includes(id)?'Bookmarked':'Bookmark removed');
+}
+function markDone(id){
+  if(!state.done.includes(id)) state.done.push(id);
+  persist(); updateCounts(); toast('Action marked done'); confetti();
+}
+function updateCounts(){ document.getElementById('doneCount').textContent = state.done.length; document.getElementById('bookmarkCount').textContent = state.bookmarks.length; }
+function randomDaily(){
+  const current=state.dailyId; let next=current;
+  while(next===current) next = ayat[Math.floor(Math.random()*ayat.length)].id;
+  state.dailyId=next; persist(); renderDaily(); toast('New sample loaded');
+}
+
+function handleGlobalSearch(q){
+  if(state.screen!=='messages') showScreen('messages');
+  renderAyahGrid(q);
+}
+
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim(); if(!text) return;
+  const box=document.getElementById('chatMessages');
+  box.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(text)}</div>`);
+  input.value='';
+  const lower=text.toLowerCase();
+  let match = ayat.find(a=>a.topics.some(t=>lower.includes(t)) || lower.includes(a.ref.toLowerCase()));
+  if(!match){
+    if(lower.includes('parent') || lower.includes('family') || lower.includes('rishta')) match=ayahById(8);
+    else if(lower.includes('speech') || lower.includes('gussa') || lower.includes('zubaan') || lower.includes('jhoot')) match=ayahById(3);
+    else if(lower.includes('news') || lower.includes('khabar') || lower.includes('forward')) match=ayahById(4);
+    else if(lower.includes('business') || lower.includes('insaf') || lower.includes('justice')) match=ayahById(12);
+    else match=ayahById(10);
+  }
+  setTimeout(()=>{
+    box.insertAdjacentHTML('beforeend', `<div class="msg bot"><b>Relevant ayah:</b> ${match.ref}<br>${match.simple}<br><br><b>Practical action:</b> ${match.action}<br><br><button class="mini-btn primary" onclick="openDrawer(${match.id})">Open Deep Dive</button></div>`);
+    box.scrollTop=box.scrollHeight;
+  },350);
+  box.scrollTop=box.scrollHeight;
+}
+
+function toast(message){ const t=document.getElementById('toast'); t.textContent=message; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+function confetti(){
+  for(let i=0;i<28;i++){
+    const d=document.createElement('div'); d.className='confetti';
+    d.style.left=(window.innerWidth/2 + (Math.random()*240-120))+'px';
+    d.style.top=(window.innerHeight-90 + (Math.random()*30-15))+'px';
+    d.style.background = ['#5ee0a7','#e6bd6b','#fff8e8','#8bc7ff'][Math.floor(Math.random()*4)];
+    d.style.transform=`translateY(0) rotate(${Math.random()*180}deg)`;
+    document.body.appendChild(d); setTimeout(()=>d.remove(),950);
+  }
+}
+
+function boot(){ renderDaily(); renderRecent(); renderAyahGrid(); renderTopics(); renderCourse(); renderJournal(); renderAdmin(); updateCounts(); }
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #061511;
+  --color-bg-2: #0a211b;
+  --color-bg-3: #0e2b23;
+  --color-card: #102c25;
+  --color-soft: #173a32;
+  --color-ink: #f5f1e8;
+  --color-muted: #b7c9bd;
+  --color-gold: #e6bd6b;
+  --color-gold-soft: #fff0bf;
+  --color-emerald-bright: #5ee0a7;
+  --color-emerald-deep: #19a875;
+  --color-danger: #ff8c72;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Amiri", "Scheherazade New", "Times New Roman", serif;
+}
+
+/*
+ * Theme-aware "hairline" utilities: mix the current ink color (light cream in
+ * dark mode, dark green in light mode) into a low-opacity overlay. This keeps
+ * borders/subtle backgrounds visible in both themes, unlike fixed white/NN
+ * utilities which vanish once the background turns light.
+ */
+@utility border-hairline {
+  border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+@utility bg-hairline {
+  background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+@utility bg-hairline-strong {
+  background-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
+}
+
+/* ---- Light theme overrides (html[data-theme="light"]) ---- */
+[data-theme="light"] {
+  --color-bg: #f8f3e8;
+  --color-bg-2: #efe7d5;
+  --color-bg-3: #fffaf0;
+  --color-card: #ffffff;
+  --color-soft: #e7dfc9;
+  --color-ink: #172823;
+  --color-muted: #5d7168;
+  --color-gold: #a77819;
+  --color-gold-soft: #6f4f10;
+  --color-emerald-bright: #0b8f60;
+  --color-emerald-deep: #0f9d6b;
+  --color-danger: #c2410c;
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Ambient glow gradients behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(54rem 34rem at 82% -8%, rgba(230, 189, 107, 0.13), transparent 63%),
+    radial-gradient(44rem 30rem at -10% 20%, rgba(94, 224, 167, 0.12), transparent 60%),
+    radial-gradient(46rem 30rem at 52% 102%, rgba(25, 168, 117, 0.1), transparent 62%),
+    linear-gradient(180deg, var(--color-bg), #03100d 75%);
+}
+
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(54rem 34rem at 82% -8%, rgba(163, 120, 28, 0.12), transparent 63%),
+    radial-gradient(44rem 30rem at -10% 20%, rgba(16, 160, 108, 0.1), transparent 60%),
+    radial-gradient(46rem 30rem at 52% 102%, rgba(12, 138, 92, 0.08), transparent 62%),
+    linear-gradient(180deg, var(--color-bg), #f3ecd9 75%);
+}
+
+/* Subtle eight-point star lattice pattern */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.052;
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e6bd6b' stroke-width='1'%3E%3Cpath d='M36 8 L44 28 L64 36 L44 44 L36 64 L28 44 L8 36 L28 28 Z'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+
+[data-theme="light"] body::after {
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23a77819' stroke-width='1'%3E%3Cpath d='M36 8 L44 28 L64 36 L44 44 L36 64 L28 44 L8 36 L28 28 Z'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.glass-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 34px -18px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] .glass-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(255, 252, 243, 0.78));
+  border: 1px solid rgba(29, 43, 38, 0.10);
+  box-shadow: 0 12px 30px -20px rgba(29, 43, 38, 0.35);
+}
+
+/* Featured card with a gradient border glow */
+.hero-card {
+  position: relative;
+  background:
+    linear-gradient(160deg, rgba(25, 168, 117, 0.12), rgba(230, 189, 107, 0.06) 55%, transparent),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 1px rgba(230, 189, 107, 0.22),
+    0 18px 50px -24px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="light"] .hero-card {
+  background:
+    linear-gradient(160deg, rgba(16, 160, 108, 0.08), rgba(163, 120, 28, 0.05) 55%, #ffffff),
+    #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(163, 120, 28, 0.30),
+    0 18px 44px -26px rgba(29, 43, 38, 0.4);
+}
+
+.arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  line-height: 2.1;
+}
+
+/* Featured "today's message" card — gradient glow + gold hairline ring */
+.daily-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(16rem 12rem at 85% 0%, rgba(230, 189, 107, 0.18), transparent 66%),
+    linear-gradient(150deg, rgba(25, 168, 117, 0.16), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(230, 189, 107, 0.25);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+}
+[data-theme="light"] .daily-card {
+  background:
+    radial-gradient(16rem 12rem at 85% 0%, rgba(167, 120, 25, 0.14), transparent 66%),
+    linear-gradient(150deg, rgba(15, 157, 107, 0.1), rgba(255, 255, 255, 0.6));
+  box-shadow: 0 24px 70px rgba(29, 43, 38, 0.14);
+}
+
+/* Chip / pill selectors used in the topic-search demo */
+.chip {
+  border-radius: 999px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.chip.active,
+.chip[aria-pressed="true"] {
+  color: var(--color-bg);
+  background: var(--color-gold);
+  border-color: transparent;
+}
+.chip:not(.active):hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+
+/* Decorative divider with a center diamond */
+.ornate-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-gold);
+  opacity: 0.65;
+}
+.ornate-divider::before,
+.ornate-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+}
